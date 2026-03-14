@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>discord.gg/dias - Ekibimiz</title>
+  <style>
+    :root {
+      --accent: #ff4500;
+      --dark: #0f0000;
+      --glow: rgba(255, 69, 0, 0.6);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    body.popup-open { overflow: hidden; }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at 50% 35%, #ff1a00 0%, #4b0000 55%, #000 95%);
+      overflow: hidden;
+    }
+    .lava-cracks {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(255,69,0,0.45) 0%, transparent 65%),
+        radial-gradient(circle at 85% 75%, rgba(255,140,0,0.4) 0%, transparent 70%),
+        radial-gradient(circle at 45% 85%, rgba(200,0,0,0.35) 0%, transparent 60%);
+      opacity: 0.65;
+      animation: lavaPulse 14s infinite alternate;
+    }
+    .flame-layer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent, rgba(255,69,0,0.18) 45%, rgba(139,0,0,0.28) 100%);
+      mix-blend-mode: screen;
+      animation: flicker 4.5s infinite alternate;
+    }
+    .dias-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.18;
+      pointer-events: none;
+      font-family: 'Impact', sans-serif;
+      font-size: 14vw;
+      background: linear-gradient(45deg, var(--accent), #ff8c00);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 50px #ff0000;
+      animation: slowDrift 200s linear infinite;
+    }
+    @keyframes lavaPulse { 0% { opacity: 0.55; transform: scale(1); } 100% { opacity: 0.95; transform: scale(1.04); } }
+    @keyframes flicker { 0%,100% { opacity: 0.35; } 50% { opacity: 0.75; } }
+    @keyframes slowDrift { 0% { background-position: 0% 0%; } 100% { background-position: 200% 200%; } }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 16px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(14px);
+      z-index: 100;
+      border-bottom: 1px solid rgba(var(--accent), 0.45);
+    }
+    .logo { font-size: 1.5rem; font-weight: bold; color: var(--accent); text-shadow: 0 0 14px #ff0000; }
+    nav a {
+      color: #ddd;
+      margin: 0 20px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      transition: 0.3s;
+    }
+    nav a:hover, nav a.active {
+      color: #fff;
+      text-shadow: 0 0 18px var(--accent);
+    }
+
+    main {
+      padding: 160px 6% 100px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      font-size: 5.5rem;
+      margin-bottom: 80px;
+      background: linear-gradient(90deg, var(--accent), #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px #ff0000;
+      animation: gradientFlow 7s ease infinite;
+    }
+    @keyframes gradientFlow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 200% 50%; } }
+
+    .section h2 {
+      font-size: 3rem;
+      color: #ffffff;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 100px 0 60px;
+      text-shadow: 
+        0 0 10px #fff,
+        0 0 20px #fff,
+        0 0 30px #ff4500,
+        0 0 50px #ff4500,
+        0 0 70px #ff4500;
+      animation: neonPulse 4s infinite alternate ease-in-out;
+    }
+    @keyframes neonPulse {
+      0%   { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff4500, 0 0 50px #ff4500; opacity: 0.95; }
+      100% { text-shadow: 0 0 15px #fff, 0 0 30px #fff, 0 0 50px #ff4500, 0 0 80px #ff4500; opacity: 1; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 40px;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+    .card {
+      background: rgba(20, 0, 0, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(var(--accent), 0.4);
+      border-radius: 28px;
+      padding: 35px 25px;
+      cursor: pointer;
+      transition: all 0.5s ease;
+    }
+    .card:hover {
+      transform: translateY(-20px) scale(1.03);
+      border-color: var(--accent);
+      box-shadow: 0 35px 70px var(--glow), 0 0 60px rgba(255,0,0,0.4);
+    }
+    .card img {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      margin-bottom: 25px;
+      border: 5px solid rgba(var(--accent), 0.8);
+      box-shadow: 0 0 35px var(--glow);
+    }
+    .card h3 { font-size: 1.7rem; margin: 10px 0 8px; }
+    .card .role { color: var(--accent); font-weight: bold; font-size: 1.1rem; }
+    .card .tag { color: #ccc; font-size: 1rem; }
+
+    .profile-popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .profile-content {
+      position: relative;
+      width: 90%;
+      max-width: 520px;
+      background: rgba(10,0,0,0.95);
+      border: 3px solid var(--accent);
+      border-radius: 24px;
+      padding: 35px;
+      box-shadow: 0 0 80px var(--glow);
+      text-align: center;
+      animation: popupAppear 0.45s ease;
+    }
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 2.2rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .close-btn:hover { color: #fff; transform: rotate(90deg); }
+    .profile-banner {
+      width: 100%;
+      height: 220px;
+      background: #1a0000 url('') center/cover no-repeat;
+      border-radius: 18px 18px 0 0;
+      margin: -35px -35px 0 -35px;
+      box-shadow: inset 0 0 40px #000;
+    }
+    .profile-avatar {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: 6px solid #fff;
+      margin: -90px auto 25px;
+      box-shadow: 0 0 45px #000;
+    }
+    .profile-bio {
+      font-size: 1.15rem;
+      color: #ddd;
+      line-height: 1.6;
+      margin-top: 15px;
+    }
+    @keyframes popupAppear {
+      from { opacity: 0; transform: scale(0.75) translateY(40px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @media (max-width: 768px) {
+      h1 { font-size: 4rem; }
+      main { padding-top: 130px; }
+      .profile-content { padding: 25px; }
+      .profile-banner { height: 180px; margin: -25px -25px 0 -25px; }
+      .profile-avatar { width: 140px; height: 140px; margin: -80px auto 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg">
+    <div class="lava-cracks"></div>
+    <div class="flame-layer"></div>
+    <div class="dias-pattern">DIAS DIAS DIAS DIAS DIAS DIAS</div>
+  </div>
+
+  <header>
+    <div class="logo">★ discord.gg/dias</div>
+    <nav>
+      <a href="#">Ana Sayfa</a>
+      <a href="#" class="active">Ekip</a>
+      <a href="https://discord.gg/dias">Discord</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Ekibimiz</h1>
+
+    <div class="section">
+      <h2>Leaders</h2>
+      <div class="grid">
+        <div class="card" onclick="openProfile('osi-profile')">
+          <img src="https://cdn.discordapp.com/avatars/989955482930258040/65dc680c4fe5ff7ac7c48fc22fc97006.webp?size=1024" alt="!OsiBest">
+          <h3>!OsiBest</h3>
+          <div class="role">Leader</div>
+          <div class="tag">@!OsiBest</div>
+        </div>
+        <div class="card" onclick="openProfile('can-profile')">
+          <img src="https://cdn.discordapp.com/avatars/351083679117869056/554b158cf47705f6e82c618ee46f6767.webp?size=1024" alt="caN">
+          <h3>caN</h3>
+          <div class="role">Leader</div>
+          <div class="tag">@d4as</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Stars</h2>
+      <div class="grid">
+        <div class="card" onclick="openProfile('starlight-profile')">
+          <img src="https://cdn.discordapp.com/avatars/526085840099737603/9ec846354233efb15c66850c4ad202de.webp?size=1024" alt="Starlight">
+          <h3>Starlight</h3>
+          <div class="role">Stars</div>
+          <div class="tag">@e_5x11</div>
+        </div>
+        <div class="card" onclick="openProfile('zen-profile')">
+          <img src="https://cdn.discordapp.com/avatars/614360985494355998/9644a889b3e256da2f23247d47ea78c9.webp?size=1024" alt="Zen">
+          <h3>Zen</h3>
+          <div class="role">Stars</div>
+          <div class="tag">@yerimseniwq</div>
+        </div>
+        <div class="card" onclick="openProfile('nox-profile')">
+          <img src="https://cdn.discordapp.com/avatars/633312224986923042/abd1457a5d703376a2f3211347474c71.webp?size=1024" alt="Nox">
+          <h3>Nox</h3>
+          <div class="role">Stars</div>
+          <div class="tag">@nox0.666</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Popuplar -->
+  <div id="osi-profile" class="profile-popup">
+    <div class="profile-content">
+      <button class="close-btn" onclick="closeProfile('osi-profile')">×</button>
+      <div class="profile-banner" style="background-image: url('');"></div>
+      <img class="profile-avatar" src="https://cdn.discordapp.com/avatars/989955482930258040/65dc680c4fe5ff7ac7c48fc22fc97006.webp?size=1024" alt="">
+      <h3>!OsiBest</h3>
+      <p class="profile-bio">| Dias LIDER 🔥 dm her zaman açık |</p>
+    </div>
+  </div>
+
+  <div id="can-profile" class="profile-popup">
+    <div class="profile-content">
+      <button class="close-btn" onclick="closeProfile('can-profile')">×</button>
+      <div class="profile-banner" style="background-image: url('');"></div>
+      <img class="profile-avatar" src="https://cdn.discordapp.com/avatars/351083679117869056/554b158cf47705f6e82c618ee46f6767.webp?size=1024" alt="">
+      <h3>caN</h3>
+      <p class="profile-bio">| Dias LIDER 🔥 dm her zaman açık |</p>
+    </div>
+  </div>
+
+  <div id="starlight-profile" class="profile-popup">
+    <div class="profile-content">
+      <button class="close-btn" onclick="closeProfile('starlight-profile')">×</button>
+      <div class="profile-banner" style="background-image: url('');"></div>
+      <img class="profile-avatar" src="https://cdn.discordapp.com/avatars/526085840099737603/9ec846354233efb15c66850c4ad202de.webp?size=1024" alt="">
+      <h3>Starlight</h3>
+      <p class="profile-bio">| Dias Star |</p>
+    </div>
+  </div>
+
+  <div id="zen-profile" class="profile-popup">
+    <div class="profile-content">
+      <button class="close-btn" onclick="closeProfile('zen-profile')">×</button>
+      <div class="profile-banner" style="background-image: url('');"></div>
+      <img class="profile-avatar" src="https://cdn.discordapp.com/avatars/614360985494355998/9644a889b3e256da2f23247d47ea78c9.webp?size=1024" alt="">
+      <h3>Zen</h3>
+      <p class="profile-bio">| Dias Star |</p>
+    </div>
+  </div>
+
+  <div id="nox-profile" class="profile-popup">
+    <div class="profile-content">
+      <button class="close-btn" onclick="closeProfile('nox-profile')">×</button>
+      <div class="profile-banner" style="background-image: url('');"></div>
+      <img class="profile-avatar" src="https://cdn.discordapp.com/avatars/633312224986923042/abd1457a5d703376a2f3211347474c71.webp?size=1024" alt="">
+      <h3>Nox</h3>
+      <p class="profile-bio">| Dias Star |</p>
+    </div>
+  </div>
+
+  <script>
+    function openProfile(id) {
+      // Tüm popup'ları kapat
+      document.querySelectorAll('.profile-popup').forEach(p => {
+        p.style.display = 'none';
+      });
+      // Seçileni aç
+      const popup = document.getElementById(id);
+      if (popup) {
+        popup.style.display = 'flex';
+        document.body.classList.add('popup-open');
+      }
+    }
+
+    function closeProfile(id) {
+      const popup = document.getElementById(id);
+      if (popup) {
+        popup.style.display = 'none';
+        document.body.classList.remove('popup-open');
+      }
+    }
+
+    // ESC ile kapat
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.profile-popup').forEach(p => {
+          p.style.display = 'none';
+        });
+        document.body.classList.remove('popup-open');
+      }
+    });
+
+    // Popup dışına tıklayınca kapat (kart ve butonlara dokunmadan)
+    document.addEventListener('click', function(e) {
+      // Eğer tıklanan yer kart, close butonu veya popup içeriği ise hiçbir şey yapma
+      if (e.target.closest('.card') || e.target.closest('.close-btn') || e.target.closest('.profile-content')) {
+        return;
+      }
+
+      // Açık popup varsa ve tıklama dışarıdaysa kapat
+      const openPopup = document.querySelector('.profile-popup[style*="display: flex"]');
+      if (openPopup) {
+        closeProfile(openPopup.id);
+      }
+    });
+  </script>
+
+</body>
+</html>
